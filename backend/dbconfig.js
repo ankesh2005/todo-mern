@@ -1,12 +1,26 @@
 import { MongoClient } from "mongodb";
+import dotenv from 'dotenv'
 
-const uri="mongodb+srv://main:12345@cluster0.gdf5vbg.mongodb.net/?appName=Cluster0";
+dotenv.config();
 
-const dbName="node-project";
-export const cName="todo"
+const uri=process.env.MONGO_URI;
+const dbName=process.env.DB_NAME;
+export const cName=process.env.COLLECTION_NAME;
+
 const client=new MongoClient(uri);
 
-export const connection=async ()=>{
-  const connect=await client.connect()
-  return connect.db(dbName);
-}
+let db;
+
+export const connection = async () => {
+  if (!db) {
+    try {
+      await client.connect();
+      db = client.db(dbName);
+      console.log("✅ Connected to MongoDB");
+    } catch (err) {
+      console.error("❌ MongoDB connection failed:", err);
+      throw err;
+    }
+  }
+  return db;
+};
