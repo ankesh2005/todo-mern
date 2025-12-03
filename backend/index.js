@@ -21,4 +21,15 @@ app.post("/add-task", async (req, resp) => {
   }
 });
 
+app.get("/tasks",async(req,resp)=>{
+  const db=await connection();
+  const collection=db.collection(cName);
+  const result=await collection.find().toArray();
+  if(result){
+    resp.send({message:'task list fetched',success:true,result})
+  }else{
+    resp.send({message:'error try after sometime',success:false})
+  }
+})
+
 app.listen(3000);

@@ -1,7 +1,12 @@
 import React, { useState } from "react";
 import "../style/AddTask.css";
+import { useNavigate } from "react-router-dom";
+
 const AddTask = () => {
   const [taskData, setTaskData] = useState({});
+
+  const navigate=useNavigate();
+
   const handleAddTask=async(e)=>{
     e.preventDefault();
     let result=await fetch('http://localhost:3000/add-task',{
@@ -14,7 +19,7 @@ const AddTask = () => {
 
     result=await result.json()
     if(result){
-      console.log("new task added")
+      navigate("/")
     }
   }
   return (
