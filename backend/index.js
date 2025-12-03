@@ -1,10 +1,12 @@
 import express from "express";
 import { connection, cName } from "./dbconfig.js";
+import cors from 'cors'
 
 const app = express();
 
 app.use(express.urlencoded({extended:true}))
 app.use(express.json())
+app.use(cors())
 
 app.get("/", (req, resp) => {
   resp.send({ message: "basic api", succes: "true" });

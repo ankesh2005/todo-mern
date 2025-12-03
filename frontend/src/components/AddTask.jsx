@@ -1,18 +1,44 @@
-import React from 'react'
-import '../style/AddTask.css'
+import React, { useState } from "react";
+import "../style/AddTask.css";
 const AddTask = () => {
+  const [taskData, setTaskData] = useState({});
+  const handleAddTask=async(e)=>{
+    e.preventDefault();
+    let result=await fetch('http://localhost:3000/add-task',{
+      method:'POST',
+      body:JSON.stringify(taskData),
+      headers:{
+        'Content-Type':'application/json'
+      }
+    })
+
+    result=await result.json()
+    if(result){
+      console.log("new task added")
+    }
+  }
   return (
-    <div className='container'>
+    <div className="container">
       <h1>Add New Task</h1>
-      <form action="/add-task" >
-      <label htmlFor="title">Title</label>
-      <input type="text" name='title' placeholder='Enter task Title'/>
-      <label htmlFor="description">Description</label>
-      <textarea rows={4} name="description" placeholder='Enter task description' ></textarea>
-      <button className='submit'> Add New Task</button>
+      <form onSubmit={handleAddTask} >
+
+        <label htmlFor="title">Title</label>
+        <input onChange={(e)=>{setTaskData({...taskData,title:e.target.value})}} type="text" name="title" placeholder="Enter task Title" />
+
+
+        <label htmlFor="description">Description</label>
+        <textarea
+        onChange={(e)=>{setTaskData({...taskData,description:e.target.value})}}
+          rows={4}
+          name="description"
+          placeholder="Enter task description"
+        ></textarea>
+
+
+        <button type="submit" className="submit"> Add New Task</button>
       </form>
     </div>
-  )
-}
+  );
+};
 
-export default AddTask
+export default AddTask;
