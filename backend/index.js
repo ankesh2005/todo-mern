@@ -46,4 +46,34 @@ app.delete('/delete/:id',async (req,resp)=>{
   }
 })
 
+app.get("/task/:id",async (req,resp)=>{
+  const db=await connection();
+  const id=req.params.id;
+  const collection=await db.collection(cName);
+  const result=await collection.findOne({
+    _id:new ObjectId(id)
+  })
+  if(result){
+    resp.send({message:'task fetched',success:true,result})
+  }
+  else{
+    resp.send({message:'error try after some time',success:false})
+  }
+})
+
+app.put("/update-task",async(req,resp)=>{
+  const db=await connection();
+  const collection=await db.collection(cName);
+  const {_id,...fields}=req.body;
+  const update={$set:fields};
+  const result=collection.updateOne({_id:new ObjectId(_id)},update)
+
+  if(result){
+    resp.send({message:'update succesful',success:true,result})
+  }else{
+    resp.send({message:"error try after some time",success:false})
+  }
+
+})
+
 app.listen(3000);

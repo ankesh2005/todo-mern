@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import '../style/List.css'
+import { Link } from "react-router-dom";
 
 const List = () => {
   const [taskData, setTaskData] = useState([]);
@@ -40,9 +41,11 @@ const List = () => {
                 <li className="list-item">{index}</li>
                 <li className="list-item">{item.title}</li>
                 <li className="list-item">{item.description}</li>
-                <li className="list-item"><button className="delete-item" onClick={()=>{
+                <li className="list-item" style={{display:"flex", gap:5}}><button className="delete-item" onClick={()=>{
                   deleteTask(item._id)
-                }}>Delete</button></li>
+                }}>Delete</button>
+                <Link to={"/update/"+item._id} className="update-item">Update</Link>
+                </li>
               </React.Fragment>
             ))
           }
