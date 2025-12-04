@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 const List = () => {
   const [taskData, setTaskData] = useState([]);
+  const [selectedTask,setSelectedTask]=useState([]);
 
   const getListData = async () => {
     let list = await fetch("http://localhost:3000/tasks");
@@ -17,7 +18,6 @@ const List = () => {
   const deleteTask=async(id)=>{
     let list=await fetch('http://localhost:3000/delete/'+id,{method:'DELETE'});
     list = await list.json();
-    console.log(list);
     if (list.success) {
       getListData();
     }
@@ -27,10 +27,30 @@ const List = () => {
     getListData();
   }, []);
 
+  const selectAll=(e)=>{
+    if(e.target.checked){
+      let items=taskData.map((item)=>(item._id))
+      setSelectedTask(items)
+    }else{
+      setSelectedTask([])
+    }
+
+  }
+
+  const selectSingleItem=(id)=>{
+    if(selectedTask.includes(id)){
+      let items=selectedTask.filter((item)=>item!=id);
+      setSelectedTask(items)
+    }else{
+      setSelectedTask([id,...selectedTask]);
+    }
+  }
+
   return (
     <div>
       <h1>To Do List</h1>
       <ul className="task-list">
+        <li className="list-header"><input onChange={selectAll} type="checkbox" /></li>
         <li className="list-header">S.No</li>
         <li className="list-header">Title</li>
         <li className="list-header">Description</li>
@@ -38,6 +58,7 @@ const List = () => {
         {taskData &&
           taskData.map((item, index) => (
               <React.Fragment key={item._id}>
+                <li className="list-item"><input onChange={()=>selectSingleItem(item._id)} checked={selectedTask.includes(item._id)} type="checkbox" /></li>
                 <li className="list-item">{index}</li>
                 <li className="list-item">{item.title}</li>
                 <li className="list-item">{item.description}</li>

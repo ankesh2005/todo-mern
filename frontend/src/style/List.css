@@ -4,7 +4,7 @@
   list-style: none;
   padding: 0;
   margin: 20;
-  grid-template-columns: 50px 1fr 2fr 160px;
+  grid-template-columns: 1fr 1fr 5fr 10fr 3fr;
 }
 
 .list-header{

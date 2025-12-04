@@ -23,7 +23,6 @@ const UpdateTask = () => {
 
   const handleSubmit=async (e)=>{
     e.preventDefault();
-    console.log(taskData)
     let task=await fetch("http://localhost:3000/update-task",{
       method:'PUT',
       body:JSON.stringify(taskData),
