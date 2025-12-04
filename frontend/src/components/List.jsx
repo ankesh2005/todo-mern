@@ -9,7 +9,6 @@ const List = () => {
   const getListData = async () => {
     let list = await fetch("http://localhost:3000/tasks");
     list = await list.json();
-    console.log(list);
     if (list.success) {
       setTaskData(list.result);
     }
@@ -46,9 +45,23 @@ const List = () => {
     }
   }
 
+  const deleteMultiple=async()=>{
+    let list=await fetch('http://localhost:3000/delete-multiple',{method:'DELETE',
+      body:JSON.stringify(selectedTask),
+      headers:{
+        'content-type':'application/json'
+      }
+    });
+    list=await list.json();
+    if(list.success){
+      getListData();
+    }
+  }
+
   return (
-    <div>
+    <div className="list-container">
       <h1>To Do List</h1>
+      <button className="delete-item delete-multiple" onClick={deleteMultiple}>Delete</button>
       <ul className="task-list">
         <li className="list-header"><input onChange={selectAll} type="checkbox" /></li>
         <li className="list-header">S.No</li>

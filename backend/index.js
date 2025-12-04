@@ -46,6 +46,20 @@ app.delete('/delete/:id',async (req,resp)=>{
   }
 })
 
+app.delete('/delete-multiple',async (req,resp)=>{
+  const db=await connection();
+  const collection=await db.collection(cName);
+  const ids=req.body;
+  const deleteIds=ids.map((id)=>(new ObjectId(id)))
+  const result=await collection.deleteMany({_id:{$in:deleteIds}});
+  if(result){
+    resp.send({message:'task deleted',success:true,result})
+  }
+  else{
+    resp.send({message:'error try after some time',success:false})
+  }
+})
+
 app.get("/task/:id",async (req,resp)=>{
   const db=await connection();
   const id=req.params.id;
@@ -73,7 +87,8 @@ app.put("/update-task",async(req,resp)=>{
   }else{
     resp.send({message:"error try after some time",success:false})
   }
-
 })
+
+
 
 app.listen(3000);
