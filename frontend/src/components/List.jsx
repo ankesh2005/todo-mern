@@ -13,6 +13,15 @@ const List = () => {
     }
   };
 
+  const deleteTask=async(id)=>{
+    let list=await fetch('http://localhost:3000/delete/'+id,{method:'DELETE'});
+    list = await list.json();
+    console.log(list);
+    if (list.success) {
+      getListData();
+    }
+  }
+
   useEffect(() => {
     getListData();
   }, []);
@@ -24,13 +33,17 @@ const List = () => {
         <li className="list-header">S.No</li>
         <li className="list-header">Title</li>
         <li className="list-header">Description</li>
+        <li className="list-header">Action</li>
         {taskData &&
           taskData.map((item, index) => (
-              <>
+              <React.Fragment key={item._id}>
                 <li className="list-item">{index}</li>
                 <li className="list-item">{item.title}</li>
                 <li className="list-item">{item.description}</li>
-              </>
+                <li className="list-item"><button className="delete-item" onClick={()=>{
+                  deleteTask(item._id)
+                }}>Delete</button></li>
+              </React.Fragment>
             ))
           }
       </ul>

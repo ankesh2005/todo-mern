@@ -4,7 +4,7 @@
   list-style: none;
   padding: 0;
   margin: 20;
-  grid-template-columns: 50px 1fr 2fr;
+  grid-template-columns: 50px 1fr 2fr 100px;
 }
 
 .list-header{
@@ -18,4 +18,20 @@
   padding: 10px;
   border: 1px solid #ddd;
   background-color: #fafafa;
+}
+
+
+.delete-item{
+  width: 100%;
+  padding: 12px;
+  background-color: #ff0b44;
+  color: #fff;
+  cursor: pointer;
+  border-radius: 6px;
+  border: none;
+  font-size: 16px;
+}
+
+.delete-item:hover{
+  background-color: #ff0000;
 }

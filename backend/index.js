@@ -1,6 +1,7 @@
 import express from "express";
 import { connection, cName } from "./dbconfig.js";
 import cors from 'cors'
+import { ObjectId } from "mongodb";
 
 const app = express();
 
@@ -29,6 +30,19 @@ app.get("/tasks",async(req,resp)=>{
     resp.send({message:'task list fetched',success:true,result})
   }else{
     resp.send({message:'error try after sometime',success:false})
+  }
+})
+
+app.delete('/delete/:id',async (req,resp)=>{
+  const db=await connection();
+  const id=req.params.id;
+  const collection=await db.collection(cName);
+  const result=await collection.deleteOne({_id:new ObjectId(id)});
+  if(result){
+    resp.send({message:'task deleted',success:true,result})
+  }
+  else{
+    resp.send({message:'error try after some time',success:false})
   }
 })
 
