@@ -9,6 +9,8 @@ const NavBar = () => {
       <ul className='nav-links'>
         <li><Link to='/'>List</Link></li>
         <li><Link to='/add'>Add Task</Link></li>
+        <li><Link to='/signup'>SignUp</Link></li>
+        <li><Link to='/login'>Login</Link></li>
       </ul>
     </nav>
   )
