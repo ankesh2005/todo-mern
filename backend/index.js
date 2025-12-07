@@ -1,13 +1,14 @@
 import express from "express";
-import { connection, cName } from "./dbconfig.js";
-import cors from 'cors'
+import { connection, cName, uDetail } from "./dbconfig.js";
+import cors from "cors";
 import { ObjectId } from "mongodb";
+import jwt from "jsonwebtoken";
 
 const app = express();
 
-app.use(express.urlencoded({extended:true}))
-app.use(express.json())
-app.use(cors())
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(cors());
 
 app.get("/", (req, resp) => {
   resp.send({ message: "basic api", succes: "true" });
@@ -17,78 +18,96 @@ app.post("/add-task", async (req, resp) => {
   const db = await connection();
   const collection = db.collection(cName);
   const result = await collection.insertOne(req.body);
-  if(result){
-    resp.send({message:"new task added",success:true,result})
+  if (result) {
+    resp.send({ message: "new task added", success: true, result });
   }
 });
 
-app.get("/tasks",async(req,resp)=>{
-  const db=await connection();
-  const collection=db.collection(cName);
-  const result=await collection.find().toArray();
-  if(result){
-    resp.send({message:'task list fetched',success:true,result})
-  }else{
-    resp.send({message:'error try after sometime',success:false})
+app.get("/tasks", async (req, resp) => {
+  const db = await connection();
+  const collection = db.collection(cName);
+  const result = await collection.find().toArray();
+  if (result) {
+    resp.send({ message: "task list fetched", success: true, result });
+  } else {
+    resp.send({ message: "error try after sometime", success: false });
   }
-})
+});
 
-app.delete('/delete/:id',async (req,resp)=>{
-  const db=await connection();
-  const id=req.params.id;
-  const collection=await db.collection(cName);
-  const result=await collection.deleteOne({_id:new ObjectId(id)});
-  if(result){
-    resp.send({message:'task deleted',success:true,result})
+app.delete("/delete/:id", async (req, resp) => {
+  const db = await connection();
+  const id = req.params.id;
+  const collection = await db.collection(cName);
+  const result = await collection.deleteOne({ _id: new ObjectId(id) });
+  if (result) {
+    resp.send({ message: "task deleted", success: true, result });
+  } else {
+    resp.send({ message: "error try after some time", success: false });
   }
-  else{
-    resp.send({message:'error try after some time',success:false})
-  }
-})
+});
 
-app.delete('/delete-multiple',async (req,resp)=>{
-  const db=await connection();
-  const collection=await db.collection(cName);
-  const ids=req.body;
-  const deleteIds=ids.map((id)=>(new ObjectId(id)))
-  const result=await collection.deleteMany({_id:{$in:deleteIds}});
-  if(result){
-    resp.send({message:'task deleted',success:true,result})
+app.delete("/delete-multiple", async (req, resp) => {
+  const db = await connection();
+  const collection = await db.collection(cName);
+  const ids = req.body;
+  const deleteIds = ids.map((id) => new ObjectId(id));
+  const result = await collection.deleteMany({ _id: { $in: deleteIds } });
+  if (result) {
+    resp.send({ message: "task deleted", success: true, result });
+  } else {
+    resp.send({ message: "error try after some time", success: false });
   }
-  else{
-    resp.send({message:'error try after some time',success:false})
+});
+
+app.get("/task/:id", async (req, resp) => {
+  const db = await connection();
+  const id = req.params.id;
+  const collection = await db.collection(cName);
+  const result = await collection.findOne({
+    _id: new ObjectId(id),
+  });
+  if (result) {
+    resp.send({ message: "task fetched", success: true, result });
+  } else {
+    resp.send({ message: "error try after some time", success: false });
   }
-})
+});
 
-app.get("/task/:id",async (req,resp)=>{
-  const db=await connection();
-  const id=req.params.id;
-  const collection=await db.collection(cName);
-  const result=await collection.findOne({
-    _id:new ObjectId(id)
-  })
-  if(result){
-    resp.send({message:'task fetched',success:true,result})
+app.put("/update-task", async (req, resp) => {
+  const db = await connection();
+  const collection = await db.collection(cName);
+  const { _id, ...fields } = req.body;
+  const update = { $set: fields };
+  const result = collection.updateOne({ _id: new ObjectId(_id) }, update);
+
+  if (result) {
+    resp.send({ message: "update succesful", success: true, result });
+  } else {
+    resp.send({ message: "error try after some time", success: false });
   }
-  else{
-    resp.send({message:'error try after some time',success:false})
+});
+
+app.post("/signup", async (req, resp) => {
+  const userData = req.body;
+  if (userData.email && userData.password) {
+    const db = await connection();
+    const collection = await db.collection(uDetail);
+    const result = await collection.insertOne(userData);
+    if (result) {
+      jwt.sign(userData, "Google", { expiresIn: "5d" }, (error, token) => {
+        resp.send({
+          success: true,
+          message: "signup done",
+          token,
+        });
+      });
+    }
+  } else {
+    resp.send({
+      success: false,
+      message: "signup failed",
+    });
   }
-})
-
-app.put("/update-task",async(req,resp)=>{
-  const db=await connection();
-  const collection=await db.collection(cName);
-  const {_id,...fields}=req.body;
-  const update={$set:fields};
-  const result=collection.updateOne({_id:new ObjectId(_id)},update)
-
-  if(result){
-    resp.send({message:'update succesful',success:true,result})
-  }else{
-    resp.send({message:"error try after some time",success:false})
-  }
-})
-
-
+});
 
 app.listen(3000);

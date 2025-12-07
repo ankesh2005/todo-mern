@@ -6,6 +6,7 @@ dotenv.config();
 const uri=process.env.MONGO_URI;
 const dbName=process.env.DB_NAME;
 export const cName=process.env.COLLECTION_NAME;
+export const uDetail=process.env.USERS;
 
 const client=new MongoClient(uri);
 
