@@ -110,4 +110,32 @@ app.post("/signup", async (req, resp) => {
   }
 });
 
+app.post("/login", async (req, resp) => {
+  const userData = req.body;
+  if (userData.email && userData.password) {
+    const db = await connection();
+    const collection = await db.collection(uDetail);
+    const result = await collection.findOne({email:userData.email,password:userData.password});
+    if (result) {
+      jwt.sign(userData, "Google", { expiresIn: "5d" }, (error, token) => {
+        resp.send({
+          success: true,
+          message: "login done",
+          token,
+        });
+      });
+    }else{
+      resp.send({
+        succes:false,
+        message:"user not found"
+      })
+    }
+  } else {
+    resp.send({
+      success: false,
+      message: "signup failed",
+    });
+  }
+});
+
 app.listen(3000);
