@@ -6,6 +6,7 @@ import List from './components/List'
 import UpdateTask from './components/UpdateTask'
 import SignUp from './components/SignUp'
 import Login from './components/Login'
+import Protected from './components/Protected'
 
 
 const App = () => {
@@ -13,8 +14,8 @@ const App = () => {
     <div>
       <NavBar/>
       <Routes>
-        <Route path='/' element={<List/>}></Route>
-        <Route path='/add' element={<AddTask/>}></Route>
+        <Route path='/' element={<Protected><List/></Protected>}></Route>
+        <Route path='/add' element={<Protected><AddTask/></Protected>}></Route>
         <Route path='/update/:id' element={<UpdateTask/>}></Route>
         <Route path='/login' element={<Login/>} ></Route>
         <Route path='/Signup' element={<SignUp/>}></Route>

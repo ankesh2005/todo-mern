@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
 import "../style/AddTask.css";
-import { Link } from "react-router-dom";
+import { Link , useNavigate } from "react-router-dom";
 import "../App.css";
 
 const SignUp = () => {
@@ -9,6 +9,12 @@ const SignUp = () => {
     email: "",
     password: "",
   });
+  const navigate=useNavigate()
+   useEffect(()=>{
+      if(localStorage.getItem('login')){
+        navigate('/');
+      }
+    },[])
 
   const handleSignUp = async () => {
     let response = await fetch("http://localhost:3000/signup", {
@@ -23,6 +29,8 @@ const SignUp = () => {
       console.log(result);
       setUserData({ name: "", email: "", password: "" });
       document.cookie="token="+result.token
+      localStorage.setItem('login',userData.email)
+      navigate("/")
     }
   };
 

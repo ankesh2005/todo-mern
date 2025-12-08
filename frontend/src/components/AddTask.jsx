@@ -12,14 +12,17 @@ const AddTask = () => {
     let result=await fetch('http://localhost:3000/add-task',{
       method:'POST',
       body:JSON.stringify(taskData),
+      credentials:'include',
       headers:{
         'Content-Type':'application/json'
       }
     })
 
     result=await result.json()
-    if(result){
+    if(result.success){
       navigate("/")
+    }else{
+      alert("try after sometime")
     }
   }
   return (

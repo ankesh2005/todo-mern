@@ -7,7 +7,9 @@ const List = () => {
   const [selectedTask,setSelectedTask]=useState([]);
 
   const getListData = async () => {
-    let list = await fetch("http://localhost:3000/tasks");
+    let list = await fetch("http://localhost:3000/tasks",{
+      credentials:'include'
+    });
     list = await list.json();
     if (list.success) {
       setTaskData(list.result);
@@ -15,7 +17,7 @@ const List = () => {
   };
 
   const deleteTask=async(id)=>{
-    let list=await fetch('http://localhost:3000/delete/'+id,{method:'DELETE'});
+    let list=await fetch('http://localhost:3000/delete/'+id,{method:'DELETE',credentials:'include'});
     list = await list.json();
     if (list.success) {
       getListData();
@@ -48,6 +50,7 @@ const List = () => {
   const deleteMultiple=async()=>{
     let list=await fetch('http://localhost:3000/delete-multiple',{method:'DELETE',
       body:JSON.stringify(selectedTask),
+      credentials:'include',
       headers:{
         'content-type':'application/json'
       }
@@ -55,6 +58,8 @@ const List = () => {
     list=await list.json();
     if(list.success){
       getListData();
+    }else{
+      alert("try after some time")
     }
   }
 

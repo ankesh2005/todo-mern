@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import '../style/AddTask.css'
-import { Link } from 'react-router-dom';
+import { Link,useNavigate } from 'react-router-dom';
 
 const Login = () => {
   const [userData,setUserData]=useState({
@@ -8,6 +8,14 @@ const Login = () => {
     email: "",
     password: "",
   });
+  const navigate=useNavigate()
+
+  useEffect(()=>{
+    if(localStorage.getItem('login')){
+      navigate('/');
+    }
+  },[])
+
 
     const handleLogin = async () => {
     let response = await fetch("http://localhost:3000/login", {
@@ -18,10 +26,15 @@ const Login = () => {
       },
     });
     const result = await response.json();
-    if (result) {
+    if (result.success) {
       console.log(result);
       setUserData({ name: "", email: "", password: "" });
       document.cookie="token="+result.token
+      localStorage.setItem('login',userData.email)
+      window.dispatchEvent(new Event('localStorage-change'))
+      navigate("/")
+    }else{
+      alert("login failed")
     }
   };
 
